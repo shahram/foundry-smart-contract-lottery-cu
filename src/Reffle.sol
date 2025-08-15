@@ -28,6 +28,11 @@ import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFCo
 import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
 
 /** Errors */
+error Raffle_UpkeepNotNeeded(
+    uint256 balance,
+    uint256 playerslength,
+    uint256 RaffleState
+);
 error Raffle__SendMoreEtherToEnterRaffle();
 error Raffle__TransferFailed();
 error Raffle__RaffleNotOpen();
@@ -110,8 +115,16 @@ contract Raffle is VRFConsumerBaseV2Plus {
      */
 
     function checkUpkeep(
-        bytes calldata /* checkData */
-    ) public view returns (bool upkeepNeeded, bytes memory /* performData */) {
+        bytes memory /* checkData */
+    )
+        public
+        view
+        returns (
+            // bytes memory /* checkData */
+            bool upkeepNeeded,
+            bytes memory /* performData */
+        )
+    {
         bool timeHasPassed = (block.timestamp - s_lastTimeStamp >= i_interval);
         bool isOpen = s_raffleState == RaffleState.OPEN;
         bool hasBalance = address(this).balance > 0;
@@ -128,10 +141,16 @@ contract Raffle is VRFConsumerBaseV2Plus {
     // 1. Get a random number
     // 2. Use the random number to pick a player
     // 3. Automatically called
-    function pickWinner() external {
+    function performUpkeep(bytes calldata) external {
         // Check to see if enough time has passed
-        if (block.timestamp - s_lastTimeStamp < i_interval) {
-            revert();
+        (bool upkeepNeeded, ) = checkUpkeep("");
+
+        if (!upkeepNeeded) {
+            revert Raffle_UpkeepNotNeeded(
+                address(this).balance,
+                s_players.length,
+                uint256(s_raffleState)
+            );
         }
 
         s_raffleState = RaffleState.CALCULATING;
@@ -152,7 +171,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
                 )
             });
 
-        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+        s_vrfCoordinator.requestRandomWords(request);
     }
 
     /* 
