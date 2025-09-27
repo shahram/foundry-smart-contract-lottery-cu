@@ -1,24 +1,3 @@
-// Layout of Contract:
-// version
-// imports
-// errors
-// interfaces, libraries, contracts
-// Type declarations
-// State variables
-// Events
-// Modifiers
-// Functions
-
-// Layout of Functions:
-// constructor
-// receive function (if exists)
-// fallback function (if exists)
-// external
-// public
-// internal
-// private
-// view & pure functions
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
@@ -33,14 +12,9 @@ error Raffle_UpkeepNotNeeded(
     uint256 playerslength,
     uint256 RaffleState
 );
-error Raffle__SendMoreEtherToEnterRaffle();
+
 error Raffle__TransferFailed();
 error Raffle__RaffleNotOpen();
-
-enum RaffleState {
-    OPEN,
-    CALCULATING
-}
 
 /**
  * @title A sample Raffle Contract
@@ -48,6 +22,7 @@ enum RaffleState {
  * @dev It implements Chainlink VRFv2.5 and Chainlink Automation
  */
 contract Raffle is VRFConsumerBaseV2Plus {
+    error Raffle__SendMoreEtherToEnterRaffle();
     // 1. Get a random number
     // 2. Use random number to pick a player
     // 3. Be automatically called
@@ -58,7 +33,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
     bytes32 private immutable i_keyHash;
     uint256 private immutable i_subscriptionId;
     uint32 private immutable i_callbackGasLimit;
-    address payable[] private s_players;
+    address payable[] internal s_players;
     uint256 private s_lastTimeStamp;
     address private s_recentWinner;
     RaffleState private s_raffleState;
@@ -70,6 +45,11 @@ contract Raffle is VRFConsumerBaseV2Plus {
     /** Events */
     event RaffleEntered(address indexed player);
     event WinnerPicked(address indexed winner);
+
+    enum RaffleState {
+        OPEN,
+        CALCULATING
+    }
 
     constructor(
         uint256 entraceFee,
@@ -135,6 +115,14 @@ contract Raffle is VRFConsumerBaseV2Plus {
     /** Getter functions */
     function getEntranceFee() external view returns (uint256) {
         return i_entranceFee;
+    }
+
+    function getRaffleState() external view returns (RaffleState) {
+        return s_raffleState;
+    }
+
+    function getPlayer(uint256 indexOfPlayer) external view returns (address) {
+        return s_players[indexOfPlayer];
     }
 
     // 1. Get a random number
