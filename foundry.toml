@@ -3,5 +3,10 @@ src = "src"
 out = "out"
 libs = ["lib"]
 
-remappings = ['@chainlink/contracts=lib/chainlink-brownie-contracts/contracts/']
+[lint]
+lint_on_build = false
+
+exclude_lints = ["unused-import", "var-name-mixedcase", "mixed-case-variable"]
+
+remappings = ['@chainlink/contracts=lib/chainlink-brownie-contracts/contracts']
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
