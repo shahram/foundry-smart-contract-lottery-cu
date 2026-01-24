@@ -17,7 +17,7 @@ docs/
 /node_modules
 
 # ChainLink
-/lib/chainlink
-/lib/chainlink-brownie-contracts
-/lib/forge-std
+/lib/chainlink/*
+/lib/chainlink-brownie-contracts/*
+/lib/forge-std/*
 /lib/*
