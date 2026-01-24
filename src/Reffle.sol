@@ -44,7 +44,6 @@ enum RaffleState {
 
 /**
  * @title A sample Raffle Contract
- * @author shahram@jlabs.de
  * @notice This contract is for creating a sample raffle.
  * @dev It implements Chainlink VRFv2.5 and Chainlink Automation
  */
